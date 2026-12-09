@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RANZZ CRASHER</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --bg:#f5e9d4;
+  --ink:#0a0a0a;
+  --yellow:#ffe500;
+  --pink:#ff5ea8;
+  --cyan:#4ae3ff;
+  --red:#ff3b3b;
+  --green:#00e676;
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;min-height:100vh}
+body{background-image:radial-gradient(var(--ink) 1px,transparent 1px);background-size:22px 22px}
+
+.screen{display:none;min-height:100vh;width:100%}
+.screen.active{display:block}
+
+/* ================= LOGIN ================= */
+#loginScreen{padding:30px 20px;display:none;flex-direction:column;justify-content:center;min-height:100vh}
+#loginScreen.active{display:flex}
+.login-wrap{max-width:420px;width:100%;margin:0 auto}
+.brand-badge{display:inline-block;background:var(--yellow);border:4px solid var(--ink);padding:6px 14px;font-weight:900;letter-spacing:2px;font-size:.75rem;box-shadow:var(--shadow-sm);margin-bottom:18px;transform:rotate(-2deg)}
+.login-title{font-size:2.4rem;font-weight:900;line-height:1;margin:0 0 6px;letter-spacing:-1px;text-transform:uppercase}
+.login-title span{background:var(--pink);padding:0 8px;display:inline-block;transform:rotate(-1deg);border:4px solid var(--ink)}
+.login-sub{font-weight:700;font-size:.85rem;margin-bottom:26px;text-transform:uppercase;letter-spacing:1px}
+.card-brutal{background:#fff;border:4px solid var(--ink);box-shadow:var(--shadow);padding:22px}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:900;font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.field input{width:100%;padding:14px 16px;border:4px solid var(--ink);background:var(--bg);font-size:1rem;font-weight:700;outline:none;font-family:inherit;box-shadow:inset 3px 3px 0 rgba(0,0,0,.06);transition:.15s}
+.field input:focus{background:var(--cyan);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btn-brutal{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border:4px solid var(--ink);background:var(--yellow);color:var(--ink);font-weight:900;font-size:1rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);transition:.12s}
+.btn-brutal:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.btn-brutal.pink{background:var(--pink)}
+.btn-brutal.cyan{background:var(--cyan)}
+.btn-brutal.green{background:var(--green)}
+.login-hint{margin-top:18px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;text-align:center;padding:10px;border:3px dashed var(--ink);background:rgba(255,255,255,.5)}
+.svg-deco{display:block;margin:0 auto 16px}
+
+/* ================= LOADING ================= */
+#loadingScreen{position:relative;background:#000;min-height:100vh;display:none;overflow:hidden}
+#loadingScreen.active{display:block}
+#loadVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.load-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:24px 20px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 30%,transparent 70%,rgba(0,0,0,.65) 100%)}
+.load-top{display:flex;justify-content:space-between;align-items:center;pointer-events:auto}
+.load-brand{background:var(--yellow);border:3px solid var(--ink);padding:6px 12px;font-weight:900;letter-spacing:2px;font-size:.72rem;box-shadow:3px 3px 0 var(--ink);color:var(--ink);transform:rotate(-2deg)}
+.btn-skip{background:var(--red);color:#fff;border:3px solid var(--ink);padding:10px 18px;font-weight:900;letter-spacing:1.5px;font-size:.75rem;cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink);text-transform:uppercase}
+.btn-skip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.load-bottom{pointer-events:auto}
+.load-status{background:#fff;border:3px solid var(--ink);padding:12px 16px;font-weight:900;font-size:.78rem;letter-spacing:1px;text-transform:uppercase;box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;gap:10px}
+.load-bar{height:10px;border:3px solid var(--ink);background:#fff;margin-top:10px;box-shadow:3px 3px 0 var(--ink);overflow:hidden}
+.load-bar-fill{height:100%;background:var(--pink);width:0%;transition:width .2s linear}
+.spinner{width:16px;height:16px;border:3px solid var(--ink);border-top-color:var(--pink);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ================= MAIN ================= */
+#mainScreen{padding:0 0 100px;display:none}
+#mainScreen.active{display:block}
+.app-header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--yellow);border-bottom:4px solid var(--ink);position:sticky;top:0;z-index:50}
+.app-header .brand{font-weight:900;font-size:1rem;letter-spacing:2px;text-transform:uppercase}
+.header-icon-btn{width:40px;height:40px;background:#fff;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.header-icon-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+.container{max-width:520px;margin:0 auto;padding:18px}
+
+.profile-card{background:linear-gradient(135deg,var(--cyan),var(--pink));border:4px solid var(--ink);box-shadow:var(--shadow);padding:18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;position:relative;overflow:hidden}
+.profile-card::after{content:"";position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:var(--yellow);border:4px solid var(--ink);transform:rotate(45deg)}
+.user-section{display:flex;align-items:center;gap:14px;position:relative;z-index:2}
+.avatar{width:56px;height:56px;background:#000;border:4px solid var(--ink);display:flex;justify-content:center;align-items:center;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-weight:900;font-size:1.1rem;letter-spacing:.5px}
+.role-tag{display:inline-block;background:var(--ink);color:#fff;font-size:.62rem;font-weight:900;padding:3px 9px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase}
+.expiry{text-align:right;font-size:.62rem;font-weight:900;letter-spacing:1px;position:relative;z-index:2;text-transform:uppercase;line-height:1.4}
+.expiry b{display:block;font-size:.78rem}
+
+.banner{border:4px solid var(--ink);box-shadow:var(--shadow);overflow:hidden;position:relative;margin-bottom:20px;background:#000}
+.banner img{width:100%;display:block;min-height:140px;object-fit:cover}
+.banner-text{position:absolute;bottom:12px;left:12px;background:var(--yellow);border:3px solid var(--ink);padding:6px 12px;font-weight:900;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink)}
+
+/* ================= TAB SWITCHER ================= */
+.tab-switcher{display:flex;gap:10px;margin-bottom:18px}
+.tab-btn{flex:1;padding:14px;border:4px solid var(--ink);background:#fff;font-weight:900;font-size:.85rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:inherit;box-shadow:var(--shadow-sm);transition:.12s;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab-btn.active{background:var(--pink);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.tab-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ================= CONTROL PANEL ================= */
+.control-panel{background:#fff;border:4px solid var(--ink);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+.control-panel h3{margin:0 0 18px;font-weight:900;font-size:1.1rem;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.control-panel h3::before{content:"";width:14px;height:14px;background:var(--pink);border:3px solid var(--ink);display:inline-block}
+.input-group{margin-bottom:18px}
+.input-group label{display:block;font-weight:900;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.input-wrapper{border:4px solid var(--ink);background:var(--bg);display:flex;align-items:center;padding:0 14px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.05);transition:.15s}
+.input-wrapper:focus-within{background:var(--cyan);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.input-wrapper svg{flex-shrink:0;color:var(--ink)}
+.input-wrapper input,.input-wrapper select{background:transparent;border:none;color:var(--ink);width:100%;outline:none;padding:14px 10px;font-size:.95rem;font-weight:700;font-family:inherit;appearance:none;-webkit-appearance:none}
+.input-wrapper select{cursor:pointer}
+
+#success-msg{display:none;margin-top:16px;padding:14px;border:4px solid var(--ink);background:var(--cyan);font-weight:900;font-size:.85rem;text-align:center;box-shadow:var(--shadow-sm);text-transform:uppercase;letter-spacing:.5px}
+
+/* ================= RAT GRID ================= */
+.rat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rat-card{background:#fff;border:4px solid var(--ink);box-shadow:var(--shadow-sm);padding:16px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;transition:.12s;gap:8px}
+.rat-card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.rat-card.on{background:var(--green)}
+.rat-card.on .rat-icon-box{background:var(--ink);border-color:var(--ink)}
+.rat-icon-box{width:64px;height:64px;border:4px solid var(--ink);background:var(--bg);display:flex;align-items:center;justify-content:center;transition:.2s}
+.rat-icon-box svg{width:40px;height:40px}
+.rat-name{font-weight:900;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;line-height:1.3}
+.rat-status{font-size:.62rem;font-weight:900;letter-spacing:1px;padding:3px 8px;border:2px solid var(--ink);background:var(--yellow);text-transform:uppercase}
+.rat-status.on{background:var(--green);color:var(--ink)}
+.rat-status.off{background:#ddd}
+
+.rat-log{margin-top:20px;background:var(--ink);color:var(--green);border:4px solid var(--ink);padding:14px;font-family:'Courier New',monospace;font-size:.72rem;min-height:90px;max-height:180px;overflow-y:auto;box-shadow:var(--shadow)}
+.rat-log .ln{margin-bottom:4px;word-break:break-all}
+.rat-log .ln::before{content:"> ";color:var(--pink)}
+.rat-log .ln.warn{color:var(--yellow)}
+
+.rat-note{margin-top:14px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:10px;border:3px dashed var(--ink);background:rgba(255,255,255,.6);text-align:center;line-height:1.5}
+
+/* ================= TOAST ================= */
+.toast-container{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;width:90%;max-width:340px}
+.toast{background:var(--red);color:#fff;border:4px solid var(--ink);padding:14px 18px;font-weight:900;text-align:center;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;user-select:none;transition:opacity .3s,transform .3s;font-size:.82rem;letter-spacing:.5px;text-transform:uppercase}
+.toast.hide{opacity:0;transform:translateY(20px)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-wrap">
+    <svg class="svg-deco" width="90" height="90" viewBox="0 0 100 100">
+      <rect x="8" y="8" width="84" height="84" fill="#ffe500" stroke="#0a0a0a" stroke-width="6"/>
+      <polygon points="50,20 60,45 88,45 65,62 74,88 50,72 26,88 35,62 12,45 40,45" fill="#ff5ea8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-badge">⚡ SECURE ACCESS ⚡</div>
+    <h1 class="login-title">RANZZ<span>CRASHER</span></h1>
+    <p class="login-sub">Masuk buat akses control panel</p>
+    <div class="card-brutal">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="ketik username..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="ketik password..." autocomplete="off">
+      </div>
+      <button class="btn-brutal" onclick="doLogin()">
+        <i data-lucide="log-in"></i> MASUK
+      </button>
+    </div>
+    <div class="login-hint">user: <b>Ranzzteam</b> &nbsp;|&nbsp; pass: <b>ranzz2026</b></div>
+  </div>
+</div>
+
+<!-- ============ LOADING ============ -->
+<div id="loadingScreen" class="screen">
+  <video id="loadVideo" src="https://files.catbox.moe/gfhh1q.mp4" playsinline preload="auto"></video>
+  <div class="load-overlay">
+    <div class="load-top">
+      <div class="load-brand">RANZZ CRASHER</div>
+      <button class="btn-skip" onclick="skipLoading()">SKIP ⏭</button>
+    </div>
+    <div class="load-bottom">
+      <div class="load-status"><span class="spinner"></span><span id="loadText">INITIALIZING SYSTEM...</span></div>
+      <div class="load-bar"><div class="load-bar-fill" id="loadBar"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN ============ -->
+<div id="mainScreen" class="screen">
+  <header class="app-header">
+    <div class="header-icon-btn" onclick="logout()"><i data-lucide="log-out" size="18"></i></div>
+    <div class="brand">RANZZ CRASHER</div>
+    <div class="header-icon-btn"><i data-lucide="bell" size="18"></i></div>
+  </header>
+
+  <div class="container">
+    <div class="profile-card">
+      <div class="user-section">
+        <div class="avatar"><img src="https://ui-avatars.com/api/?name=R&background=000&color=ffe500&bold=true&size=100" alt="avatar"></div>
+        <div>
+          <div class="profile-name">RANZZTEAM</div>
+          <span class="role-tag">DEVELOPER</span>
+        </div>
+      </div>
+      <div class="expiry">EXPIRES<br><b>+9999-99-99</b></div>
+    </div>
+
+    <div class="banner">
+      <img src="https://files.catbox.moe/4f1slr.png" alt="Banner">
+      <div class="banner-text">RANZZ CRASHER · @Ranzzteam</div>
+    </div>
+
+    <!-- TAB SWITCHER -->
+    <div class="tab-switcher">
+      <button class="tab-btn active" onclick="switchTab('wa',this)">
+        <i data-lucide="message-square" size="18"></i> WhatsApp
+      </button>
+      <button class="tab-btn" onclick="switchTab('rat',this)">
+        <i data-lucide="cpu" size="18"></i> RAT
+      </button>
+    </div>
+
+    <!-- ============ TAB WHATSAPP ============ -->
+    <div id="tab-wa" class="tab-content active">
+      <div class="control-panel">
+        <h3>WhatsApp Bug Panel</h3>
+
+        <div class="input-group">
+          <label>Target Number</label>
+          <div class="input-wrapper">
+            <i data-lucide="smartphone" size="18"></i>
+            <input type="tel" id="targetNumber" placeholder="+62xxxxxxxxxx">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Select Bug</label>
+          <div class="input-wrapper">
+            <i data-lucide="bug" size="18"></i>
+            <select id="bugSelect">
+              <option value="">— Pilih Bug —</option>
+              <option value="FORCE CLOSE">FORCE CLOSE</option>
+              <option value="BLANK UI">BLANK UI</option>
+              <option value="DELAY INVISIBLE">DELAY INVISIBLE</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-brutal pink" onclick="sendBug()">
+          <i data-lucide="send"></i> SEND BUG
+        </button>
+
+        <div id="success-msg"></div>
+      </div>
+    </div>
+
+    <!-- ============ TAB RAT ============ -->
+    <div id="tab-rat" class="tab-content">
+      <div class="control-panel">
+        <h3>RAT Control — Device Lokal</h3>
+        <div class="rat-grid">
+
+          <!-- LOCK -->
+          <div class="rat-card" id="rat-lock" onclick="ratAction('lock')">
+            <div class="rat-icon-box">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="10" y="28" width="44" height="30" rx="4" fill="#ff5ea8" stroke="#0a0a0a" stroke-width="4"/>
+                <path d="M20 28 V18 a12 12 0 0 1 24 0 V28" stroke="#0a0a0a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="32" cy="42" r="4" fill="#0a0a0a"/>
+                <rect x="30" y="44" width="4" height="8" fill="#0a0a0a"/>
+              </svg>
+            </div>
+            <div class="rat-name">Lock</div>
+            <div class="rat-status off" id="st-lock">OFF</div>
+          </div>
+
+          <!-- UNLOCK -->
+          <div class="rat-card" id="rat-unlock" onclick="ratAction('unlock')">
+            <div class="rat-icon-box">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="10" y="28" width="44" height="30" rx="4" fill="#4ae3ff" stroke="#0a0a0a" stroke-width="4"/>
+                <path d="M20 28 V18 a12 12 0 0 1 22 -6" stroke="#0a0a0a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="32" cy="42" r="4" fill="#0a0a0a"/>
+                <rect x="30" y="44" width="4" height="8" fill="#0a0a0a"/>
+              </svg>
+            </div>
+            <div class="rat-name">Unlock</div>
+            <div class="rat-status off" id="st-unlock">OFF</div>
+          </div>
+
+          <!-- SENTER -->
+          <div class="rat-card" id="rat-senter" onclick="ratAction('senter')">
+            <div class="rat-icon-box">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M14 52 L36 18 L46 22 L30 56 Z" fill="#ffe500" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M46 22 L58 14" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M40 8 L44 2 M52 10 L58 6 M54 20 L62 18" stroke="#0a0a0a" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="rat-name">Senter</div>
+            <div class="rat-status off" id="st-senter">OFF</div>
+          </div>
+
+          <!-- SPAM KEYBOARD -->
+          <div class="rat-card" id="rat-spam" onclick="ratAction('spam')">
+            <div class="rat-icon-box">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="4" y="20" width="56" height="26" rx="3" fill="#fff" stroke="#0a0a0a" stroke-width="4"/>
+                <rect x="10" y="26" width="6" height="5" fill="#0a0a0a"/>
+                <rect x="20" y="26" width="6" height="5" fill="#0a0a0a"/>
+                <rect x="30" y="26" width="6" height="5" fill="#0a0a0a"/>
+                <rect x="40" y="26" width="6" height="5" fill="#0a0a0a"/>
+                <rect x="48" y="26" width="6" height="5" fill="#0a0a0a"/>
+                <rect x="16" y="34" width="32" height="5" fill="#ff5ea8"/>
+                <path d="M48 4 L52 12 M56 6 L58 14 M40 6 L42 14" stroke="#ff3b3b" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="rat-name">Spam Keyboard</div>
+            <div class="rat-status off" id="st-spam">OFF</div>
+          </div>
+
+          <!-- LCD BERGARIS -->
+          <div class="rat-card" id="rat-lcd" onclick="ratAction('lcd')">
+            <div class="rat-icon-box">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="6" y="12" width="52" height="40" rx="3" fill="#4ae3ff" stroke="#0a0a0a" stroke-width="4"/>
+                <line x1="10" y1="20" x2="54" y2="20" stroke="#0a0a0a" stroke-width="3"/>
+                <line x1="10" y1="28" x2="54" y2="28" stroke="#ff3b3b" stroke-width="3"/>
+                <line x1="10" y1="36" x2="54" y2="36" stroke="#0a0a0a" stroke-width="3"/>
+                <line x1="10" y1="44" x2="54" y2="44" stroke="#ff3b3b" stroke-width="3"/>
+              </svg>
+            </div>
+            <div class="rat-name">LCD Bergaris</div>
+            <div class="rat-status off" id="st-lcd">OFF</div>
+          </div>
+
+          <!-- STOP ALL -->
+          <div class="rat-card" id="rat-stop" onclick="ratAction('stop')">
+            <div class="rat-icon-box">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="10" y="10" width="44" height="44" rx="6" fill="#ff3b3b" stroke="#0a0a0a" stroke-width="4"/>
+                <line x1="22" y1="22" x2="42" y2="42" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                <line x1="42" y1="22" x2="22" y2="42" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="rat-name">Stop All</div>
+            <div class="rat-status off" id="st-stop">READY</div>
+          </div>
+
+        </div>
+
+        <div class="rat-log" id="ratLog">
+          <div class="ln">RAT console siap. Semua aksi jalan lokal di device ini.</div>
+        </div>
+
+        <div class="rat-note">⚠ Fitur RAT di sini simulasi visual lokal. Efek nyata butuh akses native root/bridge device.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+lucide.createIcons();
+
+const CREDS = { user: "Ranzzteam", pass: "ranzz2026" };
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(!u || !p){ showToast("ISI USERNAME & PASSWORD"); return; }
+  if(u !== CREDS.user || p !== CREDS.pass){ showToast("USERNAME / PASSWORD SALAH"); return; }
+  startLoading();
+}
+
+let loadTimers = [];
+function startLoading(){
+  showScreen('loadingScreen');
+  const v = document.getElementById('loadVideo');
+  const bar = document.getElementById('loadBar');
+  const text = document.getElementById('loadText');
+  const statuses = ["INITIALIZING SYSTEM...","LOADING MODULES...","BYPASSING SECURITY...","CONNECTING TO SERVER...","READY!"];
+  let si = 0;
+  v.currentTime = 0;
+  const playP = v.play();
+  if(playP && playP.catch) playP.catch(()=>{});
+
+  const prog = setInterval(()=>{
+    if(v.duration && !isNaN(v.duration)){
+      bar.style.width = Math.min(100,(v.currentTime/v.duration)*100) + "%";
+    } else {
+      bar.style.width = Math.min(95, parseFloat(bar.style.width||"0") + 2) + "%";
+    }
+  },200);
+  loadTimers.push(prog);
+
+  const stat = setInterval(()=>{
+    si = (si+1) % statuses.length;
+    text.innerText = statuses[si];
+  },1200);
+  loadTimers.push(stat);
+
+  const onEnd = ()=>{ cleanupLoad(); enterMain(); };
+  v.addEventListener('ended', onEnd, {once:true});
+  const fallback = setTimeout(()=>{ if(document.getElementById('loadingScreen').classList.contains('active')){ cleanupLoad(); enterMain(); } }, 8000);
+  loadTimers.push(fallback);
+}
+
+function cleanupLoad(){
+  loadTimers.forEach(t=>clearInterval(t)); loadTimers.forEach(t=>clearTimeout(t));
+  loadTimers = [];
+  const v = document.getElementById('loadVideo');
+  try{ v.pause(); }catch(e){}
+  document.getElementById('loadBar').style.width = "100%";
+}
+function skipLoading(){ cleanupLoad(); enterMain(); }
+function enterMain(){ showScreen('mainScreen'); }
+function logout(){
+  document.getElementById('loginUser').value = "";
+  document.getElementById('loginPass').value = "";
+  showScreen('loginScreen');
+}
+
+/* ============ TABS ============ */
+function switchTab(id, el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+/* ============ WA BUG ============ */
+function sendBug(){
+  const num = document.getElementById('targetNumber').value.trim();
+  const bug = document.getElementById('bugSelect').value;
+  const ok = document.getElementById('success-msg');
+  ok.style.display = 'none';
+  if(num === ""){ showToast("ISI NOMOR TARGET"); return; }
+  if(!num.startsWith("+")){ showToast("GUNAKAN FORMAT +62 / +62 8xx"); return; }
+  if(bug === ""){ showToast("PILIH MENU BUG"); return; }
+  ok.innerText = `✅ BUG "${bug}" BERHASIL DIKIRIM KE ${num}`;
+  ok.style.display = 'block';
+  setTimeout(()=>{ ok.style.display = 'none'; }, 8000);
+}
+
+/* ============ RAT (LOKAL SIMULASI) ============ */
+const ratState = { lock:false, unlock:false, senter:false, spam:false, lcd:false };
+let spamTimer = null;
+let lcdTimer = null;
+
+function rlog(msg, warn){
+  const box = document.getElementById('ratLog');
+  const ln = document.createElement('div');
+  ln.className = 'ln' + (warn?' warn':'');
+  const t = new Date().toLocaleTimeString('id-ID',{hour12:false});
+  ln.innerText = `[${t}] ${msg}`;
+  box.appendChild(ln);
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStatus(key, on, label){
+  const card = document.getElementById('rat-'+key);
+  const st = document.getElementById('st-'+key);
+  if(!card||!st) return;
+  st.innerText = label || (on?'ON':'OFF');
+  st.classList.toggle('on', !!on);
+  st.classList.toggle('off', !on);
+  card.classList.toggle('on', !!on);
+}
+
+function ratAction(key){
+  if(key === 'stop'){ stopAll(); return; }
+
+  if(key === 'lock'){
+    ratState.lock = !ratState.lock;
+    setStatus('lock', ratState.lock);
+    if(ratState.lock){
+      rlog("Sinyal LOCK dikirim ke device lokal...");
+      if(navigator.wakeLock){
+        navigator.wakeLock.request('screen').then(s=>{ window._wl = s; rlog("Screen WakeLock aktif (layar dipaksa nyala)."); })
+        .catch(()=> rlog("WakeLock ditolak device.", true));
+      } else { rlog("WakeLock API tidak tersedia di browser ini.", true); }
+      document.body.style.pointerEvents = 'none';
+      rlog("Simulasi lock UI aktif. Tap STOP untuk buka.", true);
+    } else {
+      if(window._wl){ try{ window._wl.release(); }catch(e){} window._wl=null; }
+      document.body.style.pointerEvents = '';
+      rlog("LOCK dilepas.");
+    }
+  }
+
+  if(key === 'unlock'){
+    ratState.unlock = !ratState.unlock;
+    setStatus('unlock', ratState.unlock);
+    if(ratState.unlock){
+      rlog("Sinyal UNLOCK dikirim...");
+      if(window._wl){ try{ window._wl.release(); }catch(e){} window._wl=null; rlog("WakeLock dilepas."); }
+      ratState.lock = false; setStatus('lock', false);
+      document.body.style.pointerEvents = '';
+      rlog("Device dibuka. Semua lock nonaktif.");
+    } else { rlog("UNLOCK dihentikan."); }
+  }
+
+  if(key === 'senter'){
+    ratState.senter = !ratState.senter;
+    setStatus('senter', ratState.senter);
+    if(ratState.senter){
+      rlog("Senter ON — cek kamera belakang buat torch...");
+      startTorch(true);
+    } else {
+      startTorch(false);
+      rlog("Senter OFF.");
+    }
+  }
+
+  if(key === 'spam'){
+    ratState.spam = !ratState.spam;
+    setStatus('spam', ratState.spam);
+    if(ratState.spam){
+      rlog("Spam keyboard aktif (simulasi input hujan)...");
+      let i = 0;
+      spamTimer = setInterval(()=>{
+        i++;
+        rlog(`spam-key #${i} :: ${Math.random().toString(36).slice(2,8).toUpperCase()}`, false);
+      }, 400);
+    } else {
+      clearInterval(spamTimer); spamTimer=null;
+      rlog("Spam keyboard dihentikan.");
+    }
+  }
+
+  if(key === 'lcd'){
+    ratState.lcd = !ratState.lcd;
+    setStatus('lcd', ratState.lcd);
+    if(ratState.lcd){
+      rlog("LCD Bergaris ON — simulasi glitch layar.");
+      document.body.classList.add('lcd-glitch');
+      lcdTimer = setInterval(()=>{
+        document.body.style.filter = Math.random()>0.5 ? 'invert(1) hue-rotate(90deg)' : 'contrast(2)';
+        setTimeout(()=>{ document.body.style.filter=''; }, 120);
+      }, 700);
+    } else {
+      clearInterval(lcdTimer); lcdTimer=null;
+      document.body.classList.remove('lcd-glitch');
+      document.body.style.filter='';
+      rlog("LCD Bergaris OFF.");
+    }
+  }
+}
+
+function stopAll(){
+  clearInterval(spamTimer); spamTimer=null;
+  clearInterval(lcdTimer); lcdTimer=null;
+  if(window._wl){ try{ window._wl.release(); }catch(e){} window._wl=null; }
+  document.body.style.filter='';
+  document.body.classList.remove('lcd-glitch');
+  document.body.style.pointerEvents='';
+  Object.keys(ratState).forEach(k=>{ ratState[k]=false; setStatus(k,false); });
+  setStatus('stop', false, 'READY');
+  rlog("STOP ALL — semua modul RAT dimatikan.", true);
+}
+
+/* Torch via getUserMedia (kalau device support) */
+async function startTorch(on){
+  try{
+    if(on){
+      const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' } });
+      const track = stream.getVideoTracks()[0];
+      if(track && track.getCapabilities && track.getCapabilities().torch){
+        await track.applyConstraints({ advanced:[{ torch:true }] });
+        window._torch = { stream, track };
+        rlog("Torch kamera belakang AKTIF.");
+      } else {
+        rlog("Kamera tidak support torch (torch capability nggak ada).", true);
+        stream.getTracks().forEach(t=>t.stop());
+      }
+    } else {
+      if(window._torch){
+        try{ await window._torch.track.applyConstraints({ advanced:[{ torch:false }] }); }catch(e){}
+        window._torch.stream.getTracks().forEach(t=>t.stop());
+        window._torch = null;
+        rlog("Torch dimatikan.");
+      }
+    }
+  } catch(e){
+    rlog("Torch gagal: "+(e.message||"akses kamera ditolak"), true);
+  }
+}
+
+/* ============ TOAST ============ */
+function showToast(text){
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerText = text;
+  t.onclick = ()=>removeToast(t);
+  c.appendChild(t);
+  setTimeout(()=>removeToast(t), 2200);
+}
+function removeToast(el){
+  if(!el) return;
+  el.classList.add('hide');
+  setTimeout(()=>el.remove(), 300);
+}
+</script>
+</body>
+</html>
